@@ -1,0 +1,70 @@
+# NVIDIA DALI Image Preprocessing Pipeline - Default Configuration
+#
+# This file configures the image preprocessing pipeline parameters.
+# Override any value via CLI flags or by creating a custom config file.
+
+# Pipeline execution settings
+pipeline:
+  batch_size: 4
+  num_threads: 4
+  device_id: 0
+  # "pipeline" for optimized throughput, "dynamic" for flexibility
+  execution_mode: "pipeline"
+  prefetch_queue_depth: 2
+  seed: 42
+
+# Data source configuration
+data:
+  # "file_reader" reads from a directory tree, "external_source" accepts programmatic input
+  source_type: "file_reader"
+  images_dir: "./data/images"
+  # Only used with file_reader: shuffle files each epoch
+  random_shuffle: true
+
+# Image decoding settings
+decode:
+  # "mixed" = CPU parse + GPU decode, "cpu" = all CPU
+  device: "mixed"
+  output_type: "RGB"
+  jpeg_fancy_upsampling: true
+  use_fast_idct: false
+
+# Image transformation settings
+transforms:
+  resize:
+    enabled: true
+    height: 224
+    width: 224
+    interp_type: "INTERP_LINEAR"
+    antialias: false
+
+  crop_mirror_normalize:
+    enabled: false
+    crop_height: 224
+    crop_width: 224
+    # ImageNet mean/std pre-scaled by 255
+    mean: [123.675, 116.28, 103.53]
+    std: [58.395, 57.12, 57.375]
+    output_layout: "CHW"
+    mirror_probability: 0.5
+
+  random_crop:
+    enabled: false
+    random_aspect_ratio: [0.75, 1.33]
+    random_area: [0.08, 1.0]
+
+  color_twist:
+    enabled: false
+    brightness: 0.2
+    contrast: 0.2
+    saturation: 0.2
+    hue: 0.1
+
+# Output configuration
+output:
+  # "iterator" for framework integration, "direct" for manual pipeline.run()
+  mode: "direct"
+  framework: "pytorch"
+  # For direct mode: save decoded images to disk
+  save_images: false
+  save_dir: "./output"
